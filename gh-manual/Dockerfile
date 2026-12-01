@@ -355,14 +355,17 @@ inplace_update() {
 
 update_loop() {
   if [ "${UPDATE_NOW:-0}" = "1" ]; then
-    inplace_update || log "自更新失败，1 小时后重试"
+    inplace_update || log "自更新失败，稍后重试"
   fi
   while true; do
+    # 每小时看一次：1 号 06:00 到了就查一次，查完写当月标记；失败也不重试，等下个月
     DAY="$(TZ=Asia/Shanghai date +%d)"
     HOUR="$(TZ=Asia/Shanghai date +%H)"
     HOUR="${HOUR#0}"
-    if [ "$DAY" = "01" ] && [ "$HOUR" -ge 6 ]; then
-      inplace_update || log "自更新失败，1 小时后重试"
+    YM="$(TZ=Asia/Shanghai date +%Y-%m)"
+    if [ "$DAY" = "01" ] && [ "$HOUR" -ge 6 ] && [ ! -f "/tmp/.monthly_update_${YM}" ]; then
+      inplace_update || log "自更新失败，等下个月 1 号再查"
+      touch "/tmp/.monthly_update_${YM}"
     fi
     sleep 3600
   done
