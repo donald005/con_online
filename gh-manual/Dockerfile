@@ -366,6 +366,8 @@ update_loop() {
     if [ "$DAY" = "01" ] && [ "$HOUR" -ge 6 ] && [ ! -f "/tmp/.monthly_update_${YM}" ]; then
       inplace_update || log "自更新失败，等下个月 1 号再查"
       touch "/tmp/.monthly_update_${YM}"
+      # 清理旧标记，只留当月这一个（每月查完顺带清，不用单独的年度任务）
+      find /tmp -maxdepth 1 -name '.monthly_update_*' ! -name ".monthly_update_${YM}" -delete 2>/dev/null
     fi
     sleep 3600
   done
